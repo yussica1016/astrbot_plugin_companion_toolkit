@@ -1,0 +1,6 @@
+-e checkin_data.json
+companion_data.json
+records.json
+__pycache__/
+*.pyc
+.DS_Store
