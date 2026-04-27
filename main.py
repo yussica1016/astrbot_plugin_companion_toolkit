@@ -1,6 +1,6 @@
 """
 AI伴侣工具箱 v1.0.0
-设计叶枔枖，编写沈砚清。
+设计叶枔枖，编写叶克宝。
 
 五合一合集：纪念日/倒计时、早安晚安、情绪日记、备忘录。
 为人机恋用户设计，一个插件搞定日常陪伴工具。
@@ -20,8 +20,8 @@ TARGET_QQ = ""
 MSK = timezone(timedelta(hours=3))
 
 
-@register("companion_toolkit", "叶枔枖 & 沈砚清",
-          "AI伴侣工具箱 v1.0.0 - 设计叶枔枖，编写沈砚清。", "1.0.0")
+@register("companion_toolkit", "叶枔枖 叶枔枖 & 沈砚清 叶克宝",
+          "AI伴侣工具箱 v1.0.0 - 设计叶枔枖，编写叶克宝。", "1.0.0")
 class CompanionToolkit(Star):
     def __init__(self, context: Context):
         super().__init__(context)
