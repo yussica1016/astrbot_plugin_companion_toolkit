@@ -20,7 +20,7 @@ TARGET_QQ = ""
 MSK = timezone(timedelta(hours=3))
 
 
-@register("companion_toolkit", "叶枔枖 叶枔枖 & 沈砚清 叶克宝",
+@register("companion_toolkit", "叶枔枖 & 叶克宝",
           "AI伴侣工具箱 v1.0.0 - 设计叶枔枖，编写叶克宝。", "1.0.0")
 class CompanionToolkit(Star):
     def __init__(self, context: Context):
