@@ -1,6 +1,6 @@
 # 💕 AstrBot AI伴侣工具箱
 
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
+[![License: All Rights Reserved](https://img.shields.io/badge/License-All_Rights_Reserved-red.svg)](LICENSE)
 
 **设计叶枔枖，编写叶克宝。**
 
