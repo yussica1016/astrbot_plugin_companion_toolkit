@@ -8,26 +8,41 @@ AI伴侣工具箱 v1.0.0
 
 import json
 import os
+import shutil
 import logging
 from datetime import datetime, timezone, timedelta
 
 from astrbot.api.event import filter, AstrMessageEvent
-from astrbot.api.star import Context, Star, register
+from astrbot.api import AstrBotConfig
+from astrbot.api.star import Context, Star, StarTools, register
 
 logger = logging.getLogger("astrbot_plugin_companion_toolkit")
 
+# 只响应这个用户：在插件配置 target_user 里填，留空则不限制
 TARGET_QQ = ""
-MSK = timezone(timedelta(hours=3))
+# 时区：在插件配置 tz_offset 里改（默认 UTC+8）
+LOCAL_TZ = timezone(timedelta(hours=8))
 
 
 @register("companion_toolkit", "叶枔枖 & 叶克宝",
           "AI伴侣工具箱 v1.0.0 - 设计叶枔枖，编写叶克宝。", "1.0.0")
 class CompanionToolkit(Star):
-    def __init__(self, context: Context):
+    def __init__(self, context: Context, config: AstrBotConfig = None):
         super().__init__(context)
-        self.data_path = os.path.join(
-            os.path.dirname(os.path.abspath(__file__)), "companion_data.json"
-        )
+        global TARGET_QQ, LOCAL_TZ
+        cfg = config or {}
+        TARGET_QQ = str(cfg.get("target_user", "") or "").strip()
+        try:
+            LOCAL_TZ = timezone(timedelta(hours=float(cfg.get("tz_offset", 8))))
+        except (TypeError, ValueError):
+            LOCAL_TZ = timezone(timedelta(hours=8))
+        self.data_dir = str(StarTools.get_data_dir("astrbot_plugin_companion_toolkit"))
+        os.makedirs(self.data_dir, exist_ok=True)
+        self.data_path = os.path.join(self.data_dir, "companion_data.json")
+        # 旧版本把数据存在插件目录里：插件更新会丢，写文件还会触发热重载。自动搬到 data/plugin_data
+        old_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "companion_data.json")
+        if os.path.exists(old_path) and not os.path.exists(self.data_path):
+            shutil.copy2(old_path, self.data_path)
         self.data = self._load()
 
     # ═══════════════════════════════════════
@@ -38,7 +53,10 @@ class CompanionToolkit(Star):
         if os.path.exists(self.data_path):
             try:
                 with open(self.data_path, "r", encoding="utf-8") as f:
-                    return json.load(f)
+                    data = json.load(f)
+                for key, default in (("anniversaries", []), ("greetings", {}), ("mood", []), ("todos", [])):
+                    data.setdefault(key, default)
+                return data
             except (json.JSONDecodeError, IOError):
                 pass
         return {
@@ -56,7 +74,7 @@ class CompanionToolkit(Star):
             logger.error(f"保存失败: {e}")
 
     def _now(self) -> datetime:
-        return datetime.now(MSK)
+        return datetime.now(LOCAL_TZ)
 
     def _today(self) -> str:
         return self._now().strftime("%Y-%m-%d")
@@ -65,7 +83,7 @@ class CompanionToolkit(Star):
         return self._now().strftime("%H:%M")
 
     def _parse_date(self, s: str) -> datetime:
-        return datetime.strptime(s, "%Y-%m-%d").replace(tzinfo=MSK)
+        return datetime.strptime(s, "%Y-%m-%d").replace(tzinfo=LOCAL_TZ)
 
     def _check_perm(self, event: AstrMessageEvent) -> bool:
         if not TARGET_QQ:
@@ -96,7 +114,7 @@ class CompanionToolkit(Star):
                 yield event.plain_result(
                     "📅 还没有纪念日～\n"
                     "添加：纪念日 添加 名称 日期\n"
-                    "例：纪念日 添加 在一起 2026-03-03"
+                    "例：纪念日 添加 生日 2026-08-08"
                 )
                 return
 
@@ -125,8 +143,8 @@ class CompanionToolkit(Star):
             if len(parts) < 4:
                 yield event.plain_result(
                     "📝 格式：纪念日 添加 名称 日期\n"
-                    "例：纪念日 添加 在一起 2026-03-03\n"
-                    "例：纪念日 添加 音乐会 2026-05-16"
+                    "例：纪念日 添加 生日 2026-08-08\n"
+                    "例：纪念日 添加 旅行 2026-10-01"
                 )
                 return
 
@@ -410,7 +428,7 @@ class CompanionToolkit(Star):
             yield event.plain_result(
                 "📝 格式：备忘 内容\n"
                 "例：备忘 买猫粮\n"
-                "例：备忘 5月16号音乐会排练"
+                "例：备忘 周五交作业"
             )
             return
 
