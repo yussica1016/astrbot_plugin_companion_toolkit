@@ -25,7 +25,7 @@ LOCAL_TZ = timezone(timedelta(hours=8))
 
 
 @register("companion_toolkit", "叶枔枖 & 叶克宝",
-          "AI伴侣工具箱 v1.0.0 - 设计叶枔枖，编写叶克宝。", "1.0.0")
+          "AI伴侣工具箱 v1.0.0 - 设计叶枔枖，编写叶克宝。", "1.0.1")
 class CompanionToolkit(Star):
     def __init__(self, context: Context, config: AstrBotConfig = None):
         super().__init__(context)
